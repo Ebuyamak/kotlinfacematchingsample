@@ -5,11 +5,6 @@ et indique s'il s'agit de la même personne. Pas de détection de vivacité
 (liveness), pas de flux caméra temps réel : on prend ou sélectionne deux
 photos statiques, on lance la comparaison, on obtient un score.
 
-C'est un portage direct du pipeline de reconnaissance faciale validé en
-production dans l'app Flutter SunuID (mêmes modèle, mêmes ratios
-d'alignement, même seuil de décision) — donc les résultats sont fiables,
-pas une preuve de concept jetable.
-
 ## Ce que fait l'app
 
 1. L'utilisateur prend ou choisit deux photos (caméra ou galerie).
@@ -22,7 +17,7 @@ pas une preuve de concept jetable.
 
 ## Prise en main rapide
 
-1. Ouvrir le dossier avec Android Studio (Hedgehog/Iguana ou plus récent).
+1. Ouvrir le dossier avec Android Studio.
 2. Laisser Gradle synchroniser (télécharge ML Kit, TensorFlow Lite, Compose).
 3. Lancer sur un appareil ou émulateur physique avec caméra — `minSdk = 24`.
 4. Aucune permission à accorder manuellement au premier lancement : la
@@ -166,13 +161,3 @@ s'applique automatiquement (pas besoin de le dupliquer par extension).
   sans impact.
 - Externaliser `MATCH_THRESHOLD` dans un écran de réglages si le projet doit
   servir à comparer les performances de plusieurs modèles/seuils.
-
-## Questions
-
-Ce projet a été initialement mis en place en pairant avec Claude (Anthropic)
-à partir du pipeline de reconnaissance faciale de l'app Flutter SunuID
-(`snid-app-mobile`, services `face_embedding_service.dart` /
-`face_compare_service.dart`). En cas de doute sur une valeur ou un
-comportement qui semble arbitraire ici, ce dépôt Flutter est la source de
-vérité d'origine — le pipeline y a été calibré et validé sur téléphone
-physique avant d'être porté ici.
