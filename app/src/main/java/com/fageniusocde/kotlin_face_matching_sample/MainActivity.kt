@@ -1,6 +1,5 @@
 package com.fageniusocde.kotlin_face_matching_sample
 
-import android.content.Context
 import android.graphics.Bitmap
 import android.net.Uri
 import android.os.Bundle
@@ -10,32 +9,26 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CameraAlt
-import androidx.compose.material.icons.filled.PhotoLibrary
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Tab
+import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -45,13 +38,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.unit.dp
-import androidx.core.content.FileProvider
+import com.fageniusocde.kotlin_face_matching_sample.common.PhotoSlot
+import com.fageniusocde.kotlin_face_matching_sample.common.createCaptureUri
 import com.fageniusocde.kotlin_face_matching_sample.facematch.BitmapUtils
 import com.fageniusocde.kotlin_face_matching_sample.facematch.FaceMatchResult
 import com.fageniusocde.kotlin_face_matching_sample.facematch.FaceMatcher
+import com.fageniusocde.kotlin_face_matching_sample.ocr.OcrScreen
 import com.fageniusocde.kotlin_face_matching_sample.ui.theme.KotlinfacematchingsampleTheme
 import kotlinx.coroutines.launch
-import java.io.File
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -59,18 +53,34 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             KotlinfacematchingsampleTheme {
-                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    FaceMatchScreen(modifier = Modifier.padding(innerPadding))
-                }
+                AppRoot()
             }
         }
     }
 }
 
-private fun createCaptureUri(context: Context): Uri {
-    val imagesDir = File(context.cacheDir, "images").apply { mkdirs() }
-    val file = File.createTempFile("capture_", ".jpg", imagesDir)
-    return FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
+@Composable
+fun AppRoot() {
+    var tabIndex by remember { mutableIntStateOf(0) }
+    val tabs = listOf("Face Matching", "OCR pièce d'identité")
+
+    Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
+        Column(modifier = Modifier.padding(innerPadding)) {
+            TabRow(selectedTabIndex = tabIndex) {
+                tabs.forEachIndexed { index, title ->
+                    Tab(
+                        selected = tabIndex == index,
+                        onClick = { tabIndex = index },
+                        text = { Text(title) },
+                    )
+                }
+            }
+            when (tabIndex) {
+                0 -> FaceMatchScreen(modifier = Modifier.fillMaxSize())
+                1 -> OcrScreen(modifier = Modifier.fillMaxSize())
+            }
+        }
+    }
 }
 
 @Composable
@@ -120,8 +130,8 @@ fun FaceMatchScreen(modifier: Modifier = Modifier) {
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Text(
-            text = "Face Matching (démo)",
-            style = MaterialTheme.typography.titleLarge,
+            text = "Comparer deux photos de visage",
+            style = MaterialTheme.typography.titleMedium,
         )
         Spacer(modifier = Modifier.height(16.dp))
 
@@ -182,48 +192,6 @@ fun FaceMatchScreen(modifier: Modifier = Modifier) {
         }
 
         result?.let { ResultView(it) }
-    }
-}
-
-@Composable
-private fun PhotoSlot(
-    modifier: Modifier = Modifier,
-    label: String,
-    bitmap: Bitmap?,
-    onCamera: () -> Unit,
-    onGallery: () -> Unit,
-) {
-    Column(
-        modifier = modifier,
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .aspectRatio(1f)
-                .border(1.dp, Color.Gray, RoundedCornerShape(12.dp))
-                .background(Color.LightGray.copy(alpha = 0.2f), RoundedCornerShape(12.dp)),
-            contentAlignment = Alignment.Center,
-        ) {
-            if (bitmap != null) {
-                Image(
-                    bitmap = bitmap.asImageBitmap(),
-                    contentDescription = label,
-                    modifier = Modifier.fillMaxSize(),
-                )
-            } else {
-                Text(label, color = Color.Gray)
-            }
-        }
-        Spacer(modifier = Modifier.height(8.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedButton(onClick = onCamera) {
-                Icon(Icons.Default.CameraAlt, contentDescription = "Caméra", modifier = Modifier.size(20.dp))
-            }
-            OutlinedButton(onClick = onGallery) {
-                Icon(Icons.Default.PhotoLibrary, contentDescription = "Galerie", modifier = Modifier.size(20.dp))
-            }
-        }
     }
 }
 
